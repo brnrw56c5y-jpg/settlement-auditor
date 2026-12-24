@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정산 누락 1분 판독기 — 주문·정산 대조 웹앱</title>
+<meta name="description" content="스마트스토어·쿠팡·배달앱 주문내역과 정산내역을 올리면 누락·차액·수수료 오차를 브라우저에서 1분 안에 대조합니다. 파일은 서버로 전송되지 않습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='0' fill='%23eb1600'/%3E%3Cpath d='M9 6h11l4 4v16H9z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 15h8M12 19h8M12 23h5' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#" aria-label="정산 누락 1분 판독기 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="0" fill="#eb1600"/><path d="M9 6h11l4 4v16H9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 15h8M12 19h8M12 23h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-name">정산 누락 1분 판독기</span>
+      <span class="brand-tag">MVP</span>
+    </a>
+    <nav class="topnav" aria-label="바로가기">
+      <a href="#upload">파일 업로드</a>
+      <a href="#result">판독 결과</a>
+      <a href="#guide">판독 기준</a>
+    </nav>
+    <span class="privacy-pill" title="업로드한 파일은 서버로 전송되지 않습니다">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      서버 전송 0% · 브라우저에서만 처리
+    </span>
+  </div>
+</header>
+
+<div class="privacy-bar" role="note">
+  <div class="container privacy-bar-inner">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <p><strong>업로드한 주문·정산 파일은 서버로 전송되지 않습니다.</strong> 모든 파싱·대조는 이 브라우저의 메모리에서만 처리되며, 페이지를 닫거나 새로고침하면 바로 사라집니다.</p>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- Hero -->
+  <section class="hero">
+    <span class="eyebrow">B2B 정산 대조 웹툴 · 설치 없음 · 계정 가입 없음</span>
+    <h1>주문내역과 정산내역을 넣으면,<br><span class="hl">누락·차액</span>을 1분 안에 찾아냅니다</h1>
+    <p class="hero-sub">스마트스토어·쿠팡·배달앱 정산에서 <strong>빠진 주문</strong>, <strong>기준보다 많이 차감된 수수료</strong>, <strong>금액이 다른 입금</strong>을 브라우저에서 바로 대조합니다.</p>
+    <div class="hero-cta">
+      <button type="button" class="btn btn-primary btn-lg" id="btnSample">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5l11 7-11 7V5z" fill="currentColor"/></svg>
+        샘플 파일로 바로 체험하기
+      </button>
+      <a class="btn btn-ghost btn-lg" href="#upload">직접 파일 올리기</a>
+    </div>
+    <ul class="chips" aria-label="지원 범위">
+      <li>CSV (UTF-8 · EUC-KR) · XLSX · XLS</li>
+      <li>가상 주문 30건 · 정산 26건 샘플 내장</li>
+      <li>파일 외부 전송 0건</li>
+      <li>결과 엑셀 리포트 다운로드</li>
+    </ul>
+  </section>
+
+  <!-- Upload -->
+  <section id="upload" class="card upload-card">
+    <div class="section-head">
+      <div>
+        <span class="step">STEP 1</span>
+        <h2>주문내역 · 정산내역 파일 올리기</h2>
+        <p class="section-desc">플랫폼에서 내려받은 파일을 그대로 끌어다 놓으세요. 컬럼은 자동으로 매핑되며, 필요하면 직접 바꿀 수 있습니다.</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="btnSampleSmall">샘플로 체험</button>
+    </div>
+
+    <div class="drop-grid">
+      <div class="dropzone" id="dzOrders" data-kind="orders" tabindex="0" role="button" aria-label="주문내역 파일 업로드">
+        <input type="file" id="fileOrders" accept=".csv,.xlsx,.xls,.txt" hidden>
+        <div class="dz-empty">
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 16V4m0 0l-4 4m4-4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="dz-title">주문내역 파일 <span class="dz-req">필수</span></div>
+          <div class="dz-desc">끌어다 놓거나 클릭해서 선택</div>
+          <div class="dz-cols">주문번호 · 주문일 · 결제금액 · 채널 · 주문상태</div>
+        </div>
+        <div class="dz-loaded" hidden></div>
+      </div>
+
+      <div class="dropzone" id="dzSettlements" data-kind="settlements" tabindex="0" role="button" aria-label="정산내역 파일 업로드">
+        <input type="file" id="fileSettlements" accept=".csv,.xlsx,.xls,.txt" hidden>
+        <div class="dz-empty">
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 16V4m0 0l-4 4m4-4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="dz-title">정산내역 파일 <span class="dz-req">필수</span></div>
+          <div class="dz-desc">끌어다 놓거나 클릭해서 선택</div>
+          <div class="dz-cols">정산일 · 주문번호 · 정산금액 · 수수료 · 채널</div>
+        </div>
+        <div class="dz-loaded" hidden></div>
+      </div>
+    </div>
+
+    <p class="upload-hint">
+      파일은 이 브라우저 밖으로 나가지 않습니다. 샘플 CSV로 업로드 기능을 먼저 테스트해 보세요:
+      <a href="samples/샘플_주문내역.csv" download>샘플 주문내역 CSV</a> ·
+      <a href="samples/샘플_정산내역.csv" download>샘플 정산내역 CSV</a>
+    </p>
+
+    <div id="notice" class="notice" hidden></div>
+
+    <div id="mappingArea" hidden>
+      <div class="map-grid">
+        <div class="map-card" id="mapOrders"></div>
+        <div class="map-card" id="mapSettlements"></div>
+      </div>
+      <details class="cfg-details" id="configArea">
+        <summary>
+          <span class="cfg-title">판독 기준 · 수수료율 설정</span>
+          <span class="cfg-summary" id="cfgSummary"></span>
+        </summary>
+        <div class="cfg-body">
+          <div class="cfg-row">
+            <label class="cfg-field"><span>판독 기준일</span><input type="date" id="cfgAsOf"></label>
+            <label class="cfg-field"><span>정산 주기 (주문일 + N일)</span><input type="number" id="cfgCycle" min="0" max="60" step="1"></label>
+            <label class="cfg-field"><span>지연 허용 (예정일 경과 N일 초과 시 지연)</span><input type="number" id="cfgGrace" min="0" max="60" step="1"></label>
+            <label class="cfg-field"><span>누락 판정 (미입금 경과 N일 이상)</span><input type="number" id="cfgMissing" min="1" max="90" step="1"></label>
+          </div>
+          <div class="cfg-rates">
+            <span class="cfg-rates-title">채널별 기준 수수료율 (%)</span>
+            <div class="rate-grid" id="rateGrid"></div>
+          </div>
+          <p class="cfg-note">기준 수수료율은 예시 기본값입니다. 실제 계약 요율(부가세 별도·포함 여부 포함)에 맞게 바꿔서 사용하세요. 변경하면 결과가 즉시 다시 계산됩니다.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="result" class="result-section">
+    <div class="result-head">
+      <div>
+        <span class="step">STEP 2</span>
+        <h2>1분 자동 판독 결과</h2>
+        <p class="result-meta" id="resultMeta">아직 판독한 데이터가 없습니다.</p>
+      </div>
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btnXlsx" disabled>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          판독결과_리포트.xlsx
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCsv" disabled>CSV 다운로드</button>
+      </div>
+    </div>
+
+    <div id="emptyState" class="empty-state card">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 10h16M10 10v9" stroke="currentColor" stroke-width="1.8"/></svg>
+      </div>
+      <h3>아직 판독 결과가 없습니다</h3>
+      <p>위에서 <strong>주문내역</strong>과 <strong>정산내역</strong> 파일을 올리거나, 준비된 가상 샘플 데이터로 먼저 결과를 확인해 보세요.</p>
+      <button type="button" class="btn btn-primary" id="btnSampleEmpty">샘플 파일로 바로 체험하기</button>
+    </div>
+
+    <div id="resultBody" hidden>
+      <div class="kpi-grid">
+        <div class="kpi kpi-total">
+          <div class="kpi-label">총 주문건수</div>
+          <div class="kpi-value" id="kpiTotal">—</div>
+          <div class="kpi-sub" id="kpiTotalSub">—</div>
+        </div>
+        <div class="kpi kpi-missing">
+          <div class="kpi-label">누락 의심 건수</div>
+          <div class="kpi-value" id="kpiMissing">—</div>
+          <div class="kpi-amt" id="kpiMissingAmt">—</div>
+          <div class="kpi-sub" id="kpiMissingSub">미지급 추정액</div>
+        </div>
+        <div class="kpi kpi-check">
+          <div class="kpi-label">차액 · 수수료 오차</div>
+          <div class="kpi-value" id="kpiCheck">—</div>
+          <div class="kpi-amt" id="kpiCheckAmt">—</div>
+          <div class="kpi-sub" id="kpiCheckSub">—</div>
+        </div>
+        <div class="kpi kpi-rate">
+          <div class="kpi-label">정상 일치율</div>
+          <div class="kpi-value" id="kpiRate">—</div>
+          <div class="kpi-sub" id="kpiRateSub">—</div>
+        </div>
+      </div>
+
+      <div class="table-card card">
+        <div class="toolbar">
+          <div class="tabs" id="tabs" role="tablist" aria-label="유형별 필터"></div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" id="searchInput" placeholder="주문번호 · 채널 · 사유 검색" aria-label="판독 결과 검색">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="resultTable">
+            <colgroup id="tableCols"></colgroup>
+            <thead><tr id="tableHead"></tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="tableFootInfo"></span>
+          <span class="table-foot-note">열 제목을 클릭하면 정렬됩니다 · 금액 단위 원 · 차액은 <strong>덜 입금(부족)</strong> 기준</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guide -->
+  <section id="guide" class="card guide-card">
+    <div class="section-head">
+      <div>
+        <span class="step">HOW IT WORKS</span>
+        <h2>이렇게 판독합니다</h2>
+      </div>
+    </div>
+    <ol class="guide-list">
+      <li><strong>주문번호로 1:1 대조</strong><span>정산내역에 주문번호가 없는 주문은 <em>정산 누락(미입금)</em> 후보로 봅니다. 정산 예정일(주문일 + 정산 주기)을 지나면 경과 일수에 따라 <em>정산 지연</em> 또는 <em>정산 누락</em>으로 분류합니다.</span></li>
+      <li><strong>수수료율 점검</strong><span>실제 차감된 수수료가 채널 기준 수수료율보다 크게 높으면 <em>수수료 초과</em>, 낮으면 <em>수수료 과소</em>로 표시합니다.</span></li>
+      <li><strong>금액 일치 점검</strong><span>정산금액이 <code>결제금액 − 수수료</code>와 다르면 <em>금액 불일치</em>로 부족·과다 금액을 계산합니다.</span></li>
+      <li><strong>중복 · 이상 점검</strong><span>같은 주문번호에 정산이 2건 이상이면 <em>중복 정산</em>, 주문내역에 없는 주문번호로 입금된 건은 <em>미확인 정산</em>으로 표시합니다. 취소·환불 주문은 정산 대상에서 제외합니다.</span></li>
+    </ol>
+    <p class="guide-note">모든 판독은 참고용입니다. 최종 정산 내역은 각 플랫폼의 정산 원장·정산서로 확인하세요.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-left">
+      <p class="disclaimer"><strong>데모/참고용</strong> · 최종 정산 확인은 각 플랫폼 원장 기준입니다.</p>
+      <p class="footer-sub">이 도구는 대조 결과를 참고용으로 제공하며, 세무·회계·법적 판단을 대신하지 않습니다. 업로드 파일은 서버에 저장되지 않습니다.</p>
+    </div>
+    <div class="footer-right">
+      <p class="footer-cta"><strong>맞춤 자동화 문의</strong></p>
+      <p class="footer-sub">크몽 서비스 <strong>#889850</strong> · 「스마트스토어·쿠팡·배달앱 정산 누락 대조 엑셀」의 웹 확장판</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Inquiry modal -->
+<div class="modal" id="inquiryModal" hidden role="dialog" aria-modal="true" aria-labelledby="inquiryTitle">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div>
+        <span class="modal-eyebrow">플랫폼 고객센터 제출용 문의 초안</span>
+        <h3 id="inquiryTitle">문의 문구</h3>
+      </div>
+      <button type="button" class="modal-close" id="btnInquiryClose" aria-label="닫기">×</button>
+    </div>
+    <textarea id="inquiryText" readonly rows="14" spellcheck="false"></textarea>
+    <div class="modal-foot">
+      <span class="modal-hint">내용을 확인하고 필요한 부분(상호·정산월 등)만 다듬어 사용하세요.</span>
+      <div>
+        <button type="button" class="btn btn-outline btn-sm" data-close="1">닫기</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnInquiryCopy">문의 문구 복사</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="assets/sample-data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
